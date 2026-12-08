@@ -9,6 +9,8 @@ validates the text against the 1-600 character gate and the program
 writes the result to /output/entry.txt. Stdlib only.
 """
 
+import os
+
 
 class Formula:
     def __init__(self, text, cap):
@@ -19,6 +21,9 @@ class Formula:
         body = self.text.strip()
         if len(body) < 1 or len(body) > self.cap:
             raise ValueError("formula is %d chars, gate is 1-%d" % (len(body), self.cap))
+        missing = [n for n in range(1, 6) if "%d)" % n not in body]
+        if missing:
+            raise ValueError("formula is missing steps %s" % missing)
         return body
 
 
@@ -31,12 +36,10 @@ FORMULA = Formula(
     "Repeat daily; the formula beats the feeling.",
     600,
 )
-OUTFILE = "/output/entry.txt"
+OUTFILE = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output") + "/entry.txt"
 
 
 def main():
-    import os
-
     rendered = FORMULA.render()
     os.makedirs(os.path.dirname(OUTFILE), exist_ok=True)
     with open(OUTFILE, "wb") as stream:
